@@ -34,10 +34,12 @@ Team members kept short logs during their work (bottom of this file); the sectio
 
 **Prompt (summary):** generate spike times for regular, Poisson and bursting neurons over 5 s, with valid and ordered spike times and reproducible randomness.
 
-**AI output (key part):**
+**Final code (key part, as submitted; the structure was proposed by the AI):**
 
 ```python
 def _spike_times_from_isis(draw_isis, duration):
+    if duration <= 0:
+        return np.array([])
     blocks, t = [], 0.0
     while t < duration:
         isis = np.asarray(draw_isis(), dtype=float)
@@ -56,7 +58,7 @@ def _spike_times_from_isis(draw_isis, duration):
 
 **Prompt (summary):** design checks showing that the simulation implements the model we intended.
 
-**AI output (key part):**
+**Final code (key part, as submitted; the first AI version only checked `CV > 1.5` for the bursting neuron):**
 
 ```python
 assert abs(check2.loc["irregular", "CV"] - 1) < 0.05                    # CV of an exponential = 1
@@ -65,11 +67,11 @@ ks = stats.kstest(isi_p, "expon", args=(0, 1 / PARAMS["irregular"]["rate"]))
 assert ks.pvalue > 0.01, "Poisson ISIs do not look exponential"
 ```
 
-**What we kept / changed:** every check is an `assert`. The expected values are derived from the model (CV = 1 for a Poisson process, 2.70 for our bursting neuron, computed from its parameters), and the tolerances from the expected sampling error of each estimate over a 1000 s recording. An earlier version only required the bursting CV to be above 1.5; we replaced it with the theoretical value after the independent review described in section 4. We ran all checks and confirmed that the outputs matched the expected values.
+**What we kept / changed:** every check is an `assert`. The expected values are derived from the model (CV = 1 for a Poisson process, 2.70 for our bursting neuron, computed from its parameters), and the tolerances from the expected sampling error of each estimate over a 1000 s recording. An earlier version only required the bursting CV to be above 1.5; we replaced it with the theoretical value after the independent review described in section 4. A second review led us to correct the expected sampling error of the regular neuron's rate: timing jitter accumulates, so its count varies by about 2 spikes over 1000 s, not 1. We ran all checks and confirmed that the outputs matched the expected values.
 
 ### Example 3: comparing results with and without outliers (Q2-D)
 
-**AI output (key part):**
+**Final code (key part, as submitted):**
 
 ```python
 comparison = pd.DataFrame({
@@ -120,9 +122,9 @@ comparison = pd.DataFrame({
 
 **What the AI wrote:** several statements in the drafted interpretations were stronger than the evidence: that the price outliers included MSI laptops (none did), that all 28 price outliers were "consistent with their specifications" (an ultrabook with a Core M processor and integrated graphics costs €3,100), that the bursting CV "matched theory" when the theoretical value had never been computed, and that the median price "roughly doubles" at each RAM step (the ratios are ×2.2, ×1.7 and ×1.7).
 
-**What we checked:** the independent review re-computed each claim from the data.
+**What we checked:** two independent reviews re-computed each claim from the data. The second one also found a leftover theoretical value ("> 1.5") that had not been updated, an unsupported claim that laptop type is "statistically" linked to price (no test had been run), and a data-quality problem the audit had missed (business laptops labeled "Netbook").
 
-**Final decision:** every statement was corrected or softened, and missing evidence was added to the notebooks (theoretical CV of the bursting neuron, pairwise tests between storage types, median storage per group, theoretical SD of the Poisson rate, Fano factors). AI-written interpretation has to be checked against the output as carefully as AI-written code.
+**Final decision:** every statement was corrected or softened, and missing evidence was added to the notebooks (theoretical CV of the bursting neuron, pairwise tests between storage types, median storage per group, theoretical SD of the Poisson rate, Fano factors, a Kruskal–Wallis test and η² for laptop type, and figures in the final report). AI-written interpretation has to be checked against the output as carefully as AI-written code.
 
 ---
 

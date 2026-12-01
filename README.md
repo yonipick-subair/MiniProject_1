@@ -18,7 +18,7 @@ Neuroscience Data Analysis with Python, 2026.
 
 ## How to run
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. The submitted outputs were produced with Python 3.13, numpy 2.5.4, pandas 2.3.3, matplotlib 3.11.2, seaborn 0.13.2 and scipy 1.18.1.
 
 ```bash
 git clone https://github.com/yonipick-subair/MiniProject_1.git
@@ -48,7 +48,7 @@ jupyter nbconvert --to notebook --execute --inplace Q2_laptop_analysis.ipynb
 
 **Q1 – Neural spike patterns.** We simulated a regular, an irregular (Poisson) and a bursting neuron, all with the same expected firing rate of 10 Hz. Their mean rates overlap across realizations, so **rate alone cannot tell them apart**. The shape and variability of the inter-spike intervals can: the coefficient of variation of the ISIs is ≈ 0.02 for the regular neuron, ≈ 1 for the Poisson neuron and ≈ 2.7 for the bursting neuron (each matching its theoretical value), whose ISI histogram is bimodal (5 ms inside bursts, long gaps between them). Four validation checks confirmed that the code implements the intended models, and a simple CV rule classified 600 new realizations without error, as expected given how far apart the models' CVs are by design.
 
-**Q2 – Laptop prices.** After cleaning the operating-system labels and extracting a storage-type variable, we found that prices are strongly right-skewed (median €989, mean €1,135). RAM is strongly associated with price (Spearman ρ = 0.76), also within each laptop type; storage type and laptop type mark clear price segments. Most of the 28 price outliers are real premium laptops (one, a €3,100 ultrabook with modest specifications, is questionable), and removing them hardly changes the conclusions. Because the data are observational and the specifications are linked to one another, the analysis shows associations, not causes: RAM and SSDs are markers of a laptop's tier rather than measured price components.
+**Q2 – Laptop prices.** After cleaning the operating-system labels and extracting a storage-type variable, we found that prices are strongly right-skewed (median €989, mean €1,135). RAM is strongly associated with price (Spearman ρ = 0.76), also within each of the four large laptop types; storage type and laptop type mark clear price segments (laptop type alone explains about 40% of the variance of log price). Most of the 28 price outliers are real premium laptops (one, a €3,100 ultrabook with modest specifications, is questionable), and removing them hardly changes the conclusions. Because the data are observational and the specifications are linked to one another, the analysis shows associations, not causes: RAM and SSDs are markers of a laptop's tier rather than measured price components.
 
 ## Contributions
 
