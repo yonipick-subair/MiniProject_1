@@ -90,7 +90,7 @@ comparison = pd.DataFrame({
 - **Reproducibility:** with fixed seeds, the same outputs appeared on different computers (e.g. the section D summary table in Colab matched the local run digit for digit).
 - **Numbers in the text:** every number quoted in the interpretation and report cells was checked against the printed output of the notebook; several draft numbers that did not match the output were corrected before submission.
 - **Understanding:** team members went through the code cell by cell and prepared to explain each section.
-- **Independent review before submission:** we asked a separate AI agent (Claude), which had not seen how the work was produced, to grade the repository strictly against the assignment PDF, re-run both notebooks and check every quoted number against the outputs. It found several overstated or wrong statements in AI-drafted text, which we corrected (see section 5, Case 4).
+- **Independent reviews before submission:** three times, we asked a separate AI agent (Claude), which had not seen how the work was produced, to grade the repository strictly against the assignment PDF, re-run both notebooks and check every quoted number against the outputs. Each review found overstated or wrong statements in AI-drafted text, which we corrected (see section 5, Case 4). All numbers in the final text were confirmed by the last review.
 
 ## 5. Assumptions, mistakes or suggestions we challenged
 
@@ -104,7 +104,7 @@ comparison = pd.DataFrame({
 
 **Final decision:** we replaced it with a general rule that is not tuned to any laptop: fit log(price) against log2(RAM) and flag residuals larger than 3 robust standard deviations. It flags two HP business laptops, and the 32 GB Asus at €1,279 turns out to be unusual (2.7 robust SDs below the prediction) but not beyond the threshold. The text reports this honestly instead of presenting the Asus as a detected outlier. A check that returns nothing is not proof that nothing is there, and a rule adjusted to catch a known point proves nothing either.
 
-### Case 2: our own expectation about outliers (Q2-D, Junia)
+### Case 2: verifying our own expectation, not an AI suggestion (Q2-D, Junia)
 
 **Expectation:** before seeing the results, Junia expected that removing the outliers would change the median more than the mean.
 
@@ -122,7 +122,7 @@ comparison = pd.DataFrame({
 
 **What the AI wrote:** several statements in the drafted interpretations were stronger than the evidence: that the price outliers included MSI laptops (none did), that all 28 price outliers were "consistent with their specifications" (an ultrabook with a Core M processor and integrated graphics costs €3,100), that the bursting CV "matched theory" when the theoretical value had never been computed, and that the median price "roughly doubles" at each RAM step (the ratios are ×2.2, ×1.7 and ×1.7).
 
-**What we checked:** two independent reviews re-computed each claim from the data. The second one also found a leftover theoretical value ("> 1.5") that had not been updated, an unsupported claim that laptop type is "statistically" linked to price (no test had been run), and a data-quality problem the audit had missed (business laptops labeled "Netbook").
+**What we checked:** three independent reviews, each by a fresh agent, re-computed each claim from the data. The second one also found a leftover theoretical value ("> 1.5") that had not been updated, an unsupported claim that laptop type is "statistically" linked to price (no test had been run), and a data-quality problem the audit had missed (business laptops labeled "Netbook"). The third found remaining inconsistencies (a prose decision rule that did not match the tested threshold, assertions run on rounded values, a missing limitation about non-independent rows) and asked for a temporal check that is not true by construction, which we added (a KS test of the quiet intervals between bursts).
 
 **Final decision:** every statement was corrected or softened, and missing evidence was added to the notebooks (theoretical CV of the bursting neuron, pairwise tests between storage types, median storage per group, theoretical SD of the Poisson rate, Fano factors, a Kruskal–Wallis test and η² for laptop type, and figures in the final report). AI-written interpretation has to be checked against the output as carefully as AI-written code.
 

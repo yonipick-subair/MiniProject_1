@@ -54,7 +54,7 @@ jupyter nbconvert --to notebook --execute --inplace Q2_laptop_analysis.ipynb
 
 | Member | Sections | What this involved |
 |---|---|---|
-| Yahli | Q2 sections A and B | The full data audit (13 documented problems, each with a decision and a reason), the operating-system mapping, and the `Storage type` and `Storage (GB)` variables, all validated with `assert` checks and known-answer tests. Every later section of Q2 is built on her clean table. |
+| Yahli | Q2 sections A and B | The full data audit (13 documented problems, each with a decision and a reason; a 14th was added during the final review), the operating-system mapping, and the `Storage type` and `Storage (GB)` variables, all validated with `assert` checks and known-answer tests. Every later section of Q2 is built on her clean table. |
 | Junia | Q2 section D | The outlier analysis: the IQR rule, the log-scale sensitivity check, the outlier figure, the with/without comparison of the mean, median, correlations and regression slope, and the search for unusual values in other columns. He ran and checked every step and documented it in `AI_USAGE.md`. |
 | Yonatan (project manager) | Planning; Q1 sections A–D and interpretation; Q2 sections C and E; README and AI_USAGE | Work plan and repository, review and integration of all sections, and the final checks before submission. |
 
