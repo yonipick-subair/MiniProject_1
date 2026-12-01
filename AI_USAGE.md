@@ -9,7 +9,7 @@ Team members kept short logs during their work (bottom of this file); the sectio
 |------|---------|---------|
 | Claude (Anthropic) | Yonatan | Project planning (work plan, Gantt chart, task split), repository setup, drafting code and text for Q1 (sections A–D and interpretation) and Q2 (sections C and E), explanations of every step, review of teammates' notebooks |
 | Claude (Anthropic) | Junia | Step-by-step guidance through Q2 section D (outlier analysis); Junia ran every cell himself and checked the outputs |
-| _[Yahli: tool]_ | Yahli | _[Yahli: purpose in Q2 sections A–B — to be confirmed by Yahli]_ |
+| Not documented | Yahli | Yahli could not be reached before submission because of a family emergency, so her use of AI in Q2 sections A–B is not documented here. Her sections were reviewed and run by Yonatan. |
 
 ## 2. Tasks delegated to AI
 
@@ -26,7 +26,7 @@ Team members kept short logs during their work (bottom of this file); the sectio
 - **Section C:** choice of three research questions with three different types of analysis, the code for each figure, and draft interpretations.
 - **Section D:** outlier detection with the IQR rule, a log-scale sensitivity check, and a with/without comparison.
 - **Section E:** draft of the analytical report (observed / supported / cannot conclude / limitations).
-- **Sections A–B:** _[Yahli: to be confirmed]_
+- **Sections A–B:** written by Yahli; her use of AI could not be documented (see section 1). After she became unavailable, Yonatan used Claude to translate her Hebrew explanations into English, without changing her code or results.
 
 ## 3. Examples of important AI-generated code or suggestions
 
@@ -147,5 +147,6 @@ Did I challenge anything? See section 5.
 ### Log entry: Yahli, Q2-A and Q2-B
 
 ```
-[Yahli: to be completed]
+Not available: Yahli could not be reached before submission because of a family emergency.
+Her notebook sections were reviewed by Yonatan: they run end to end in a clean environment, and every transformation is validated with assert statements in the notebook itself.
 ```
