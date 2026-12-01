@@ -64,6 +64,19 @@ Each team member keeps a log during their work (template at the bottom), and the
 Copy this block for each entry. Keep entries short; the sections above are written from them.
 
 ```
+
+### Log entry: Junia, Q2-D
+
+```
+Date: 01.12.2026
+Member: Junia
+Section: Q2-D (unusual observations)
+Prompt (summary): asked Claude to guide me step by step through outlier detection on the laptop prices.
+What the AI produced: code for the IQR rule, a log-scale sensitivity check, a figure, a with/without comparison table, and checks for unusual values in other columns.
+What I changed and why: removed a leftover template comment after pasting; ran every cell myself and compared each output to the expected values.
+How I verified it: all outputs matched (28 outliers, 1 on the log scale, comparison table); the notebook ran end to end with Run all.
+Did I challenge anything? Yes – before seeing the results I expected the median to change more than the mean when removing outliers. The comparison table showed the opposite (mean −4.7%, median −1.2%), so we report the median and Spearman ρ as the robust statistics.
+```
 Date:
 Member:
 Section: (e.g. Q1-A, Q2-B)
