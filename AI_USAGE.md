@@ -26,7 +26,7 @@ Team members kept short logs during their work (bottom of this file); the sectio
 - **Section C:** choice of three research questions with three different types of analysis, the code for each figure, and draft interpretations.
 - **Section D:** outlier detection with the IQR rule, a log-scale sensitivity check, and a with/without comparison.
 - **Section E:** draft of the analytical report (observed / supported / cannot conclude / limitations).
-- **Sections A–B:** written by Yahli; her use of AI could not be documented (see section 1). After she became unavailable, Yonatan used Claude to translate her Hebrew explanations into English, without changing her code or results.
+- **Sections A–B:** written by Yahli; her use of AI could not be documented (see section 1). After she became unavailable, Yonatan used Claude to translate her Hebrew explanations into English, without changing her code or results. The translation could not be reviewed by Yahli herself; the independent review (section 4) later corrected a few factual statements in it (e.g. "each row is one laptop model" → "one laptop listing").
 
 ## 3. Examples of important AI-generated code or suggestions
 
@@ -59,12 +59,13 @@ def _spike_times_from_isis(draw_isis, duration):
 **AI output (key part):**
 
 ```python
-assert abs(check2.loc["irregular", "CV"] - 1) < 0.05      # CV of an exponential = 1
+assert abs(check2.loc["irregular", "CV"] - 1) < 0.05                    # CV of an exponential = 1
+assert abs(check2.loc["bursting", "CV"] - cv_bursting_theory) < 0.1     # 2.70, derived from the burst parameters
 ks = stats.kstest(isi_p, "expon", args=(0, 1 / PARAMS["irregular"]["rate"]))
 assert ks.pvalue > 0.01, "Poisson ISIs do not look exponential"
 ```
 
-**What we kept / changed:** every check is an `assert` with a tolerance derived from theory (e.g. CV ≈ 1 for a Poisson process), run on a long recording so that random fluctuations do not cause false failures. We ran all checks in Colab and confirmed that the outputs matched the expected values.
+**What we kept / changed:** every check is an `assert`. The expected values are derived from the model (CV = 1 for a Poisson process, 2.70 for our bursting neuron, computed from its parameters), and the tolerances from the expected sampling error of each estimate over a 1000 s recording. An earlier version only required the bursting CV to be above 1.5; we replaced it with the theoretical value after the independent review described in section 4. We ran all checks and confirmed that the outputs matched the expected values.
 
 ### Example 3: comparing results with and without outliers (Q2-D)
 
@@ -87,6 +88,7 @@ comparison = pd.DataFrame({
 - **Reproducibility:** with fixed seeds, the same outputs appeared on different computers (e.g. the section D summary table in Colab matched the local run digit for digit).
 - **Numbers in the text:** every number quoted in the interpretation and report cells was checked against the printed output of the notebook; several draft numbers that did not match the output were corrected before submission.
 - **Understanding:** team members went through the code cell by cell and prepared to explain each section.
+- **Independent review before submission:** we asked a separate AI agent (Claude), which had not seen how the work was produced, to grade the repository strictly against the assignment PDF, re-run both notebooks and check every quoted number against the outputs. It found several overstated or wrong statements in AI-drafted text, which we corrected (see section 5, Case 4).
 
 ## 5. Assumptions, mistakes or suggestions we challenged
 
@@ -96,9 +98,9 @@ comparison = pd.DataFrame({
 
 **Why we questioned it:** the check returned an empty table, although the RAM-vs-price figure clearly showed a 32 GB laptop at a price typical of much cheaper machines.
 
-**What we checked:** the overall median (€989) was the wrong reference: the suspicious laptop costs €1,279, which is cheap *for 32 GB* but not cheap overall.
+**What happened next:** the criterion was first changed to "less than half the median price of laptops with ≥ 32 GB RAM", which flagged that laptop. The independent review (section 4) pointed out that this rule had been tuned after seeing the point it was meant to catch.
 
-**Final decision:** the criterion was changed to "less than half the median price of laptops with ≥ 32 GB RAM" (€1,574), which correctly flags the Asus G701VO. A check that returns nothing is not proof that nothing is there.
+**Final decision:** we replaced it with a general rule that is not tuned to any laptop: fit log(price) against log2(RAM) and flag residuals larger than 3 robust standard deviations. It flags two HP business laptops, and the 32 GB Asus at €1,279 turns out to be unusual (2.7 robust SDs below the prediction) but not beyond the threshold. The text reports this honestly instead of presenting the Asus as a detected outlier. A check that returns nothing is not proof that nothing is there, and a rule adjusted to catch a known point proves nothing either.
 
 ### Case 2: our own expectation about outliers (Q2-D, Junia)
 
@@ -113,6 +115,14 @@ comparison = pd.DataFrame({
 **What was at stake:** the CV thresholds for classifying the neurons were read off the figure of 100 realizations. Evaluating the rule on the same realizations would make its accuracy look better than it is.
 
 **What we checked:** the rule was evaluated on 600 new realizations with unseen seeds (9000–9199): 100% correct. We also noted in the text that the upper threshold (1.5) is the tighter one, because the most variable Poisson realizations reach CV ≈ 1.4.
+
+### Case 4: AI-drafted text that claimed more than the data showed (independent review)
+
+**What the AI wrote:** several statements in the drafted interpretations were stronger than the evidence: that the price outliers included MSI laptops (none did), that all 28 price outliers were "consistent with their specifications" (an ultrabook with a Core M processor and integrated graphics costs €3,100), that the bursting CV "matched theory" when the theoretical value had never been computed, and that the median price "roughly doubles" at each RAM step (the ratios are ×2.2, ×1.7 and ×1.7).
+
+**What we checked:** the independent review re-computed each claim from the data.
+
+**Final decision:** every statement was corrected or softened, and missing evidence was added to the notebooks (theoretical CV of the bursting neuron, pairwise tests between storage types, median storage per group, theoretical SD of the Poisson rate, Fano factors). AI-written interpretation has to be checked against the output as carefully as AI-written code.
 
 ---
 
@@ -141,7 +151,7 @@ Prompt (summary): asked Claude to plan the project, set up the repository, and b
 What the AI produced: work plan and Gantt chart, repository template, model code, checks, figures and draft text.
 What I changed and why: chose the shared 10 Hz rate and random burst timing in Q1; decided to take over Q1-B and Q2-C/E when teammates were unavailable; reviewed and merged teammates' work.
 How I verified it: ran every section in Colab and compared outputs with the expected values; ran the jitter_frac experiment (0.02 → 0.3) to see the effect of the parameter myself.
-Did I challenge anything? See section 5.
+Did I challenge anything? See section 5. Before submission I also ran an independent AI review of the whole repository and fixed what it found (section 5, Case 4).
 ```
 
 ### Log entry: Yahli, Q2-A and Q2-B
