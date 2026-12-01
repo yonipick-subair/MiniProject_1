@@ -21,7 +21,7 @@ Neuroscience Data Analysis with Python, 2026.
 Requires Python 3.10 or newer.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/yonipick-subair/MiniProject_1.git
 cd MiniProject_1
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -46,8 +46,16 @@ jupyter nbconvert --to notebook --execute --inplace Q2_laptop_analysis.ipynb
 
 ## Summary of findings
 
-<!-- Fill in at the end of the project: 3–5 sentences per question. -->
+**Q1 – Neural spike patterns.** We simulated a regular, an irregular (Poisson) and a bursting neuron, all with the same expected firing rate of 10 Hz. Their mean rates overlap across realizations, so **rate alone cannot tell them apart**. The shape and variability of the inter-spike intervals can: the coefficient of variation of the ISIs is ≈ 0.02 for the regular neuron, ≈ 1 for the Poisson neuron and > 2 for the bursting neuron, whose ISI histogram is bimodal (5 ms inside bursts, long gaps between them). Four validation checks confirmed that the code implements the intended models, and a simple CV rule classified 600 new realizations without error.
 
-**Q1:** _to be completed_
+**Q2 – Laptop prices.** After cleaning the operating-system labels and extracting a storage-type variable, we found that prices are strongly right-skewed (median €989, mean €1,135). RAM is strongly associated with price (Spearman ρ = 0.76), also within each laptop type; storage type and laptop type mark clear price segments. The 28 price outliers are real premium laptops, and removing them hardly changes the conclusions. Because the data are observational and the specifications are linked to one another, the analysis shows associations, not causes: RAM and SSDs are markers of a laptop's tier rather than measured price components.
 
-**Q2:** _to be completed_
+## Contributions
+
+| Member | Sections |
+|---|---|
+| Yonatan (project manager) | Work plan and repository; Q1 sections A–D and interpretation; Q2 sections C and E; README and AI_USAGE |
+| Yahli | Q2 sections A and B (data audit, cleaning, OS mapping, `Storage type`) |
+| Junia | Q2 section D (unusual observations) |
+
+Junia was on IDF reserve duty during most of the project, and Yahli had to stop working on the project because of a family emergency. As planned in our work plan, Yonatan took over Q1 section B and Q2 sections C and E. Each notebook lists the owner of every section in its first cell.

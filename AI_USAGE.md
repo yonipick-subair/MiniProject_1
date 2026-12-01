@@ -1,69 +1,122 @@
 # AI Usage Documentation
 
 This file documents how AI tools were used in Mini-Project 1, as required by the project guidelines.
-Each team member keeps a log during their work (template at the bottom), and the project manager compiles it into the sections below before submission.
+Team members kept short logs during their work (bottom of this file); the sections below summarize them.
 
 ## 1. AI tools used
 
 | Tool | Used by | Purpose |
 |------|---------|---------|
-| _e.g. Claude_ | _name_ | _e.g. project planning, code drafts, explanations_ |
+| Claude (Anthropic) | Yonatan | Project planning (work plan, Gantt chart, task split), repository setup, drafting code and text for Q1 (sections A–D and interpretation) and Q2 (sections C and E), explanations of every step, review of teammates' notebooks |
+| Claude (Anthropic) | Junia | Step-by-step guidance through Q2 section D (outlier analysis); Junia ran every cell himself and checked the outputs |
+| _[Yahli: tool]_ | Yahli | _[Yahli: purpose in Q2 sections A–B — to be confirmed by Yahli]_ |
 
 ## 2. Tasks delegated to AI
 
-<!-- Which parts of the work were drafted or assisted by AI, per question/section. -->
-
 ### Q1: Neural spikes
 
--
+- **Section A:** design of the three spike-train generators (regular, Poisson, bursting) and the documentation of parameters and assumptions. The team chose the main modeling decisions: the same mean rate (10 Hz) for all neurons, small jitter for the regular neuron, and random (not fixed) burst timing.
+- **Section B:** raster plot, cumulative spike count, ISI histograms and the summary-statistics table.
+- **Section C:** four validation checks (temporal, statistical, edge cases, parameter sensitivity).
+- **Section D:** repeated realizations, variability analysis and a CV-based rule for telling the three firing patterns apart.
+- **Final section:** draft of the model description and scientific interpretation.
 
 ### Q2: Laptop analysis
 
--
+- **Section C:** choice of three research questions with three different types of analysis, the code for each figure, and draft interpretations.
+- **Section D:** outlier detection with the IQR rule, a log-scale sensitivity check, and a with/without comparison.
+- **Section E:** draft of the analytical report (observed / supported / cannot conclude / limitations).
+- **Sections A–B:** _[Yahli: to be confirmed]_
 
 ## 3. Examples of important AI-generated code or suggestions
 
-<!-- 2–4 representative examples. Quote the prompt briefly and show the key code or suggestion. -->
+### Example 1: building spike trains from inter-spike intervals (Q1-A)
 
-### Example 1
-
-**Prompt (summary):**
+**Prompt (summary):** generate spike times for regular, Poisson and bursting neurons over 5 s, with valid and ordered spike times and reproducible randomness.
 
 **AI output (key part):**
 
 ```python
-
+def _spike_times_from_isis(draw_isis, duration):
+    blocks, t = [], 0.0
+    while t < duration:
+        isis = np.asarray(draw_isis(), dtype=float)
+        if np.any(isis <= 0):
+            raise ValueError("All ISIs must be strictly positive.")
+        times = t + np.cumsum(isis)
+        blocks.append(times)
+        t = times[-1]
+    spikes = np.concatenate(blocks)
+    return spikes[spikes < duration]
 ```
 
-**What we kept / changed:**
+**What we kept / changed:** we kept the idea of defining every neuron through its ISIs. Because spike times are a cumulative sum of positive intervals, they are ordered by construction, which directly answers the requirement to guarantee valid, chronologically ordered spike times. We set the parameters ourselves (10 Hz for all three neurons).
+
+### Example 2: testing the intended model, not just running code (Q1-C)
+
+**Prompt (summary):** design checks showing that the simulation implements the model we intended.
+
+**AI output (key part):**
+
+```python
+assert abs(check2.loc["irregular", "CV"] - 1) < 0.05      # CV of an exponential = 1
+ks = stats.kstest(isi_p, "expon", args=(0, 1 / PARAMS["irregular"]["rate"]))
+assert ks.pvalue > 0.01, "Poisson ISIs do not look exponential"
+```
+
+**What we kept / changed:** every check is an `assert` with a tolerance derived from theory (e.g. CV ≈ 1 for a Poisson process), run on a long recording so that random fluctuations do not cause false failures. We ran all checks in Colab and confirmed that the outputs matched the expected values.
+
+### Example 3: comparing results with and without outliers (Q2-D)
+
+**AI output (key part):**
+
+```python
+comparison = pd.DataFrame({
+    "all laptops": summary(df),
+    "without price outliers": summary(df[~df["price_outlier"]]),
+})
+```
+
+**What we kept / changed:** instead of deleting outliers, the comparison shows how much each statistic depends on them (mean −4.7%, median −1.2%, Spearman ρ −0.01). This supported the decision to keep all outliers and report robust statistics.
 
 ## 4. How results were verified
 
-<!-- For each significant AI contribution: how did we know it was correct? Tests, assertions, hand-checked values, comparison with theory, plots. -->
-
--
+- **Every notebook was run from start to finish** (Run all in Colab, and again in a fresh virtual environment created from `requirements.txt`) with no errors before submission.
+- **Q1 against theory:** in a 1000 s recording, all three neurons fire at ≈ 10 Hz and the CVs match theory (0.02 / 1.00 / 2.7); a KS test does not reject the exponential ISI distribution of the Poisson neuron. The CV rule from section D was tested on 600 realizations generated with seeds that were not used to choose its thresholds.
+- **Q2 transformations:** the OS mapping and the `Storage type` column were checked with `assert` statements, known-answer examples and crosstabs against the original column (section B).
+- **Reproducibility:** with fixed seeds, the same outputs appeared on different computers (e.g. the section D summary table in Colab matched the local run digit for digit).
+- **Numbers in the text:** every number quoted in the interpretation and report cells was checked against the printed output of the notebook; several draft numbers that did not match the output were corrected before submission.
+- **Understanding:** team members went through the code cell by cell and prepared to explain each section.
 
 ## 5. Assumptions, mistakes or suggestions we challenged
 
-<!-- REQUIRED: at least one example of an AI assumption, mistake or suggestion that we challenged, modified or independently verified. -->
+### Case 1: a check that silently found nothing (Q2-D)
 
-### Case 1
+**What the AI suggested:** to find laptops with an unusual *combination* of values, flag laptops with ≥ 32 GB of RAM whose price is below the median price of all laptops.
 
-**What the AI suggested:**
+**Why we questioned it:** the check returned an empty table, although the RAM-vs-price figure clearly showed a 32 GB laptop at a price typical of much cheaper machines.
 
-**Why we questioned it:**
+**What we checked:** the overall median (€989) was the wrong reference: the suspicious laptop costs €1,279, which is cheap *for 32 GB* but not cheap overall.
 
-**What we checked:**
+**Final decision:** the criterion was changed to "less than half the median price of laptops with ≥ 32 GB RAM" (€1,574), which correctly flags the Asus G701VO. A check that returns nothing is not proof that nothing is there.
 
-**Final decision:**
+### Case 2: our own expectation about outliers (Q2-D, Junia)
+
+**Expectation:** before seeing the results, Junia expected that removing the outliers would change the median more than the mean.
+
+**What we checked:** the with/without comparison table.
+
+**Result:** the opposite (mean −4.7%, median −1.2%). This is why the analysis reports the median and Spearman ρ as the robust statistics.
+
+### Case 3: avoiding a circular evaluation (Q1-D)
+
+**What was at stake:** the CV thresholds for classifying the neurons were read off the figure of 100 realizations. Evaluating the rule on the same realizations would make its accuracy look better than it is.
+
+**What we checked:** the rule was evaluated on 600 new realizations with unseen seeds (9000–9199): 100% correct. We also noted in the text that the upper threshold (1.5) is the tighter one, because the most variable Poisson realizations reach CV ≈ 1.4.
 
 ---
 
 ## Working log (one entry per significant AI interaction)
-
-Copy this block for each entry. Keep entries short; the sections above are written from them.
-
-```
 
 ### Log entry: Junia, Q2-D
 
@@ -77,12 +130,22 @@ What I changed and why: removed a leftover template comment after pasting; ran e
 How I verified it: all outputs matched (28 outliers, 1 on the log scale, comparison table); the notebook ran end to end with Run all.
 Did I challenge anything? Yes – before seeing the results I expected the median to change more than the mean when removing outliers. The comparison table showed the opposite (mean −4.7%, median −1.2%), so we report the median and Spearman ρ as the robust statistics.
 ```
-Date:
-Member:
-Section: (e.g. Q1-A, Q2-B)
-Prompt (summary):
-What the AI produced:
-What I changed and why:
-How I verified it:
-Did I challenge anything? (yes/no + what)
+
+### Log entry: Yonatan, Q1 and Q2-C/E
+
+```
+Dates: 15.11–01.12.2026
+Member: Yonatan
+Sections: project plan and setup, Q1 A–D and interpretation, Q2 C and E
+Prompt (summary): asked Claude to plan the project, set up the repository, and build each section step by step with explanations.
+What the AI produced: work plan and Gantt chart, repository template, model code, checks, figures and draft text.
+What I changed and why: chose the shared 10 Hz rate and random burst timing in Q1; decided to take over Q1-B and Q2-C/E when teammates were unavailable; reviewed and merged teammates' work.
+How I verified it: ran every section in Colab and compared outputs with the expected values; ran the jitter_frac experiment (0.02 → 0.3) to see the effect of the parameter myself.
+Did I challenge anything? See section 5.
+```
+
+### Log entry: Yahli, Q2-A and Q2-B
+
+```
+[Yahli: to be completed]
 ```
